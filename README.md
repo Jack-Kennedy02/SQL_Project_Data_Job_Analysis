@@ -1,253 +1,102 @@
-# Introduction
-Dive into the data job market! Focusing on the top paying jobs, top paying skills, and which skills people shoud be learning with optimality considered.
+# Data Analyst Job Market: What Pays and What's in Demand (SQL)
 
-SQL queries? Check them out here:  [project_sql folder](/Project_SQL/)
+A PostgreSQL analysis of 2023 data job postings answering one practical question: **which skills should an aspiring data analyst learn, given both demand and pay?**
 
-# Background
-Driven by the a question to find the top-paid and in-demand skills, making it easier for others to view the skills they may need to learn for higher salaries.
+**Headline findings**
+- **SQL is the most requested skill** in data analyst postings (about 92.6K postings), ahead of Excel (about 67K) and Python (about 57K).
+- **The highest-paying remote analyst roles are mostly senior titles** (Director, Principal, Associate Director). Pay tracks seniority more than tooling.
+- **Specialized and cloud skills pay more but appear in fewer postings.** The best balance of demand and salary came from tools like Snowflake, Python/pandas and Git.
+- **Small samples distort the "top-paying skill" rankings.** For example, SVN shows a $400K average because very few postings mention it. I treat it as an outlier, not a career signal.
 
-Data hails from the [SQL Course](https://lukebarousse.com/sql). It's packed with insights on job titles, salaries, locations, and essential skills.
+SQL queries: [`Project_SQL/`](Project_SQL/)
 
-### The questions this investigation answers:
+## Data
+
+Job-postings database from [Luke Barousse's SQL course](https://lukebarousse.com/sql): postings with job titles, salaries, locations, companies and required skills, stored as a fact table (`job_postings_fact`) with company and skill dimension tables. I built this project while completing the course.
+
+## Questions
 
 1. What are the top-paying data analyst jobs?
-2. What skills are required for these top-paying jobs?
-3. What skills are most in deamnd for data analysts?
+2. What skills do those top-paying jobs require?
+3. What skills are most in demand?
 4. Which skills are associated with higher salaries?
-5. What are the most optimal skills to learn?
+5. Which skills are optimal to learn (high demand and high pay)?
 
-# Tools I used
-For the examination of the data analyst job market, the tools used were as follows:
+## 1. Top-paying data analyst jobs
 
-- **SQL:** The backbone of the analysis, allowing the quering of the database and present critical insights.
-- **PostgreSQL:**** The chose database management system, ideal for handling the job postings data.
-- **Visual Studio Code:** Database management and executing SQL queries.
-- **Git & Github:** Essential for version control and sharing SQL scripts, making it available for the public to view and collaboration with peers.
+The top 10 remote data analyst postings with a listed salary. Query: [`1_top_paying_jobs.sql`](Project_SQL/1_top_paying_jobs.sql)
 
-# The Analysis
+![Top paying data analyst roles](Project_SQL/Graph%20Generations/output_1.png)
 
-Each query for this project aimed at investiating specific aspects of the job market.
-Here's the approachment method for each question:
+- The top posting (Mantys, $650K) is almost double the next one. It's likely a mislabeled executive role or a data-entry error, so I wouldn't use it as a benchmark.
+- Most of the rest are **Director or Principal** roles at companies like Meta, AT&T and SmartAsset, all above $180K.
+- The top roles span finance, healthcare, social media and telecom, so high analyst pay isn't limited to one industry.
 
-### 1. Top Paying Data Analyst Jobs
-To identify the top 10 highest-paying Data Analyst roles that are available remotely. Focuses on job postings with specified salaries. Highlighting the top-paying opportunities for Data Analysts, offering insights into employment.
+## 2. Skills required by the top-paying jobs
 
-```sql
-SELECT
-    job_id,
-    job_title,
-    job_location,
-    job_schedule_type,
-    salary_year_avg,
-    job_posted_date,
-    name AS company_name
-FROM
-    job_postings_fact
-LEFT JOIN company_dim ON job_postings_fact.company_id = company_dim.company_id
-WHERE
-    job_title_short = 'Data Analyst' AND
-    job_location = 'Anywhere' AND
-    salary_year_avg IS NOT NULL
-ORDER BY
-     salary_year_avg DESC
-LIMIT 10;
+Joins the top-10 jobs to their required skills. Query: [`2_top_paying_job_skills.sql`](Project_SQL/2_top_paying_job_skills.sql)
+
+![Most common skills among top-paying jobs](Project_SQL/Graph%20Generations/output_2.png)
+
+- **SQL and Python** appear in almost every top-paying posting.
+- **Tableau, Excel, Power BI and pandas** are the common supporting tools.
+- The more senior roles add cloud and warehouse tools: **AWS, Azure, Snowflake**.
+
+## 3. Most in-demand skills
+
+Top 5 skills by number of data analyst postings. Query: [`3_top_demanded_skills.sql`](Project_SQL/3_top_demanded_skills.sql)
+
+![Most in-demand skills](Project_SQL/Graph%20Generations/output_3.png)
+
+| Skill | Postings |
+|---|---|
+| SQL | 92,628 |
+| Excel | 67,031 |
+| Python | 57,326 |
+| Tableau | 46,554 |
+| Power BI | 39,468 |
+
+SQL and Excel are still the baseline expectation, and Python is close behind.
+
+## 4. Highest-paying skills
+
+Average salary by skill, for postings with a listed salary. Query: [`4_top_paying_skills.sql`](Project_SQL/4_top_paying_skills.sql)
+
+![Highest paying skills](Project_SQL/Graph%20Generations/output_4.png)
+
+- The top of this list (SVN at $400K, Solidity at $179K, Couchbase at about $161K) is driven by very few postings, so those averages are unstable.
+- The more meaningful signal is further down: **machine-learning and data-engineering tools** such as PyTorch (about $125K), Keras (about $127K), TensorFlow (about $121K) and Kafka (about $130K) consistently pay above typical analyst tooling.
+
+## 5. Optimal skills: demand and pay together
+
+Skills that appear in more than 10 salaried postings, ranked by average salary. Query: [`5_optimal_skills.sql`](Project_SQL/5_optimal_skills.sql)
+
+![Most optimal skills](Project_SQL/Graph%20Generations/output_5.png)
+
+- **Snowflake** has the highest demand on this list (241 postings) and still averages about $112K.
+- **Kafka** pays well (about $130K) but appears in only 40 postings, a niche option.
+- **pandas** (90 postings, about $111K) and **Git** (74 postings, about $112K) are solid middle-ground skills.
+
+## Takeaways
+
+- Learn the foundation first: **SQL, Excel, Python and one BI tool**. That covers most postings.
+- Then add **one cloud or warehouse tool (for example Snowflake)** and, for higher pay, ML or data-engineering tools.
+- Read "average salary by skill" carefully: always check how many postings sit behind each number.
+
+## What I'd do differently
+
+- Add a minimum posting count to query 4 (as in query 5) so small samples don't dominate the ranking.
+- Use median rather than mean salary, which is more robust to outliers like the $650K posting.
+
+## Tools
+
+PostgreSQL · SQL (CTEs, joins, aggregation) · VS Code · Python (pandas, matplotlib, seaborn) for charts · Git and GitHub
+
+## Repo structure
+
 ```
-Here's the breakdown of the top data analyst jobs in 2023 (ChatGPT generated results):
-
-- **Extreme Salary Outlier** – The highest-paying job in the dataset, a Data Analyst role at Mantys, offers an **exceptionally high salary of $650,000**, which is nearly double the second-highest salary. This could indicate a unique compensation structure, an executive-level role mislabeled as a "Data Analyst," or an outlier worth investigating further.  
-
-- **Director & Principal Roles Dominate Top Salaries** – Many of the highest-paying positions are **Director or Principal Data Analyst roles**, such as those at Meta, SmartAsset, and AT&T, with salaries well above $180,000. This suggests that **senior-level positions significantly outpace standard data analyst salaries**, making career advancement crucial for maximizing earnings.  
-
-- **Variation Across Companies** – While companies like SmartAsset and UCLA Healthcare offer competitive salaries, **top-paying roles are spread across different industries**, from **finance (SmartAsset) and healthcare (UCLA) to social media (Pinterest) and telecommunications (AT&T)**. This highlights the broad demand for data analysts across sectors, with salaries varying based on industry, experience, and company size.  
-
-![Top Paying Roles](Project_SQL/Graph Generations/output_1.png)
-*Bar graph visualizing the salary for data analysts; Generated with the help of ChatGPT*
-
-### 2. Skills for Top Paying Jobs
-In addition to using the top 10 highest-paying Data Analyst jobs from first query we added the specific skills required for these roles Why? because it provides a detailed look at which high-paying jobs demand certain skills, helping job seekers understand which skils to develop that align with top salaries.
-
-```sql
-WITH top_paying_jobs AS (
-    SELECT
-        job_id,
-        job_title,
-        salary_year_avg,
-        name AS company_name
-    FROM
-        job_postings_fact
-    LEFT JOIN company_dim ON job_postings_fact.company_id = company_dim.company_id
-    WHERE
-        job_title_short = 'Data Analyst' AND
-        job_location = 'Anywhere' AND
-        salary_year_avg IS NOT NULL
-    ORDER BY
-        salary_year_avg DESC
-    LIMIT 10
-)
-
-SELECT 
-    top_paying_jobs.*,
-    skills
-FROM top_paying_jobs
-INNER JOIN skills_job_dim ON top_paying_jobs.job_id = skills_job_dim.job_id
-INNER JOIN skills_dim ON skills_job_dim.skill_id = skills_dim.skill_id
-ORDER BY
-    salary_year_avg DESC;
+sql_load/                    # create the database and load the tables
+Project_SQL/                 # the five analysis queries
+Project_SQL/Graph Generations/   # notebooks that chart each query's results
+Advanced_SQL/                # practice queries from the course
 ```
-Here's the breakdown of the top paying skills in the Data Analyst market for 2023 (ChatGPT generated results):
-
-- **High Demand for SQL and Python Skills**: Across all the job postings, **SQL** and **Python** appear most frequently as the required skills. This indicates that these two skills are highly sought after for roles in data analysis and insights, with positions like "Associate Director - Data Insights" at AT&T, and "Principal Data Analyst" at SmartAsset consistently listing both as key skills.
-
-- **Salary Trends Based on Job Title**: The average salary for higher-level roles (e.g., **Associate Director**, **Director**) tends to be higher compared to data analyst roles. For example, the **Associate Director - Data Insights** at AT&T offers an average salary of $255,829, whereas positions like **Data Analyst** at Pinterest and Uclahealthcareers range from $217,000 to $232,000. This suggests that job titles with more responsibilities and leadership roles offer higher compensation.
-
-- **Common Skills for Data Analyst and Insights Roles**: Many roles across different companies require a combination of tools for data visualization and analysis, including **Tableau**, **Power BI**, **Excel**, and **Pandas**. These tools are frequently listed across different positions, regardless of the company or specific job role. For example, the **Data Analyst** roles at Pinterest and SmartAsset require Tableau, while higher-level roles also demand cloud and big data technologies like **AWS**, **Azure**, and **Snowflake**, pointing to the importance of modern, scalable data technologies in advanced data roles.
-
-![Most Common Skills Aongst Top Data Jobs](Project_SQL/Graph Generations/output_2.png)
-*Bar graph visualizing the most common skills in the highest paying data analyst jobs; Generated with the help of ChatGPT*
-
-### 3. Top Demanded Skills
-We wanted to join job postings to inner join a table similar to query 2, in order to identify the top 5 in-demand skills for a data analyst. Why? To retrieve the top 5 skills with the highest demand in the job market, providing insights into the most valuable skills for job seekers.
-
-```sql
-SELECT 
-    skills,
-    COUNT(skills_job_dim.job_id) AS demand_count
-FROM job_postings_fact
-INNER JOIN skills_job_dim ON job_postings_fact.job_id = skills_job_dim.job_id
-INNER JOIN skills_dim ON skills_job_dim.skill_id = skills_dim.skill_id
-WHERE
-    job_title_short = 'Data Analyst'
-GROUP BY
-    skills
-ORDER BY
-    demand_count DESC
-LIMIT 5;
-```
-Here's the breakdown of the most in demand skills in data analyst jobs (ChatGPT generated results):
-
-- **SQL is the Most In-Demand Skill**: With a demand count of 92,628, SQL is the most requested skill among the listed skills, indicating its critical role in data-related positions.
-- **Excel and Python Follow**: Excel (67,031) and Python (57,326) are the second and third most in-demand skills, showing their importance in roles involving data analysis, reporting, and automation.
-- **Power BI is Growing**: Power BI has a demand count of 39,468, which is the lowest among the listed skills. This might indicate that it is still growing in demand compared to more established tools like Excel and Tableau.
-
-![Most In Demand Skills](Project_SQL/Graph Generations/output_3.png)
-*Bar graph visualizing the top five skills demanded for data analyst jobs; Generated with the help of ChatGPT*
-
-### 4. Top Paying Skills
-
-We wanted to look at the average salary associated with each skill for Data Analyst positions and focuses on roles with specified salaries, regardless of location. Why? It reveals how different skills impact salary levels for Data Analysts and helps identify the most financially rewarding skills to acquire or improve
-
-```sql
-SELECT
-    skills,
-    ROUND(AVG(salary_year_avg), 2) AS avg_salary
-FROM job_postings_fact
-INNER JOIN skills_job_dim ON job_postings_fact.job_id = skills_job_dim.job_id
-INNER JOIN skills_dim ON skills_job_dim.skill_id = skills_dim.skill_id
-WHERE
-    job_title_short = 'Data Analyst'
-    AND salary_year_avg IS NOT NULL
-GROUP BY
-    skills
-ORDER BY
-    avg_salary DESC
-LIMIT 25;
-```
-Here's the breakdown of the highest paying skills in data analyst jobs (ChatGPT generated results):
-
-- **Highest Average Salary**: The highest-paying skill is **SVN** with an average salary of $400,000. This stands significantly higher than other skills, making it an attractive option for high-paying job opportunities.
-   
-- **Emerging Technologies with High Salaries**: **Solidity** and **Couchbase** come in at $179,000 and $160,515, respectively. These technologies are associated with blockchain and modern database management systems, indicating a rising demand for expertise in these fields.
-
-- **Popular Data Science & DevOps Skills**: Skills like **TensorFlow** ($120,646.83), **PyTorch** ($125,226.20), **Keras** ($127,013.33), and **Kafka** ($129,999.16) represent high-demand skills in data science, machine learning, and DevOps, showing their growing importance in the tech industry.
-
-![The Highest Paying Skills](Project_SQL/Graph Generations/output_4.png)
-*Bar graph visualizing the top skills in terms of pay for data analyst jobs; Generated with the help of ChatGPT*
-
-### 5. Most Optimal Skills
-
-We wanted to identify skills in high demand associated with high average salaries for Data Analyst roles. Concentrating on any positions with specified salaries Why? Targets skills that offer job security (high demand) and financial benefits (high salaries), offering strategic insights for career development in data analysis.
-
-```sql
-WITH skills_demand AS (
-    SELECT 
-        skills_dim.skill_id,
-        skills_dim.skills,
-        COUNT(skills_job_dim.job_id) AS demand_count
-    FROM job_postings_fact
-    INNER JOIN skills_job_dim ON job_postings_fact.job_id = skills_job_dim.job_id
-    INNER JOIN skills_dim ON skills_job_dim.skill_id = skills_dim.skill_id
-    WHERE
-        job_title_short = 'Data Analyst'
-        AND salary_year_avg IS NOT NULL
-    GROUP BY
-        skills_dim.skill_id
-), average_salary AS (
-    SELECT
-        skills_job_dim.skill_id,
-        ROUND(AVG(salary_year_avg), 2) AS avg_salary
-    FROM job_postings_fact
-    INNER JOIN skills_job_dim ON job_postings_fact.job_id = skills_job_dim.job_id
-    INNER JOIN skills_dim ON skills_job_dim.skill_id = skills_dim.skill_id
-    WHERE
-        job_title_short = 'Data Analyst'
-        AND salary_year_avg IS NOT NULL
-    GROUP BY
-        skills_job_dim.skill_id
-)
-
-SELECT
-    skills_demand.skill_id,
-    skills_demand.skills,
-    demand_count,
-    avg_salary
-FROM
-    skills_demand
-INNER JOIN average_salary ON skills_demand.skill_id = average_salary.skill_id
-WHERE
-    demand_count>10
-ORDER BY
-    avg_salary DESC,
-    demand_count DESC
-LIMIT 25;
-```
-Here's the breakdown of the most optimal skills in data analyst jobs (ChatGPT generated results):
-
-- **Top Skills by Demand**: The most in-demand skill in this dataset is **Snowflake** with a demand count of **241**, significantly higher than others. This indicates that Snowflake is currently highly sought after in the job market.
-
-- **High Salary but Lower Demand**: **Kafka** stands out with an average salary of **$129,999.16** but has a demand count of only **40**. This shows that while Kafka may offer high compensation, it may not be as commonly requested as other skills like Snowflake or Hadoop.
-
-- **Balanced Skills**: Skills like **Pandas** (**90 demand**) and **Git** (**74 demand**) have moderate demand while maintaining relatively high average salaries (**$110,767.07** and **$112,249.64**, respectively). These skills seem to strike a balance between market demand and salary, making them solid choices for professionals seeking both growth and compensation.
-
-![The Most Optimal Skills](Project_SQL/Graph Generations/output_5.png)
-*Bar graph visualizing the most in demand and highest paying skills; Generated with the help of ChatGPT*
-# What I learned
-
-Throughout this project, I improved my SQL skills by:
-
-- Generating some of my first SQL Queries outside of the platform SQLite. It's amazing to see how much you learn just in terms of settings up the enviroment and importing the tables into VSCode. It is truly totally customizeable and there doesn't seem like there's that much of a limit in the eyes of a beginner.
-
-- Editing my SQL queries with the various error codes that would be outputted my the console was very annoyhing, however, it proved to be valuable in specifically telling me what was wrong. Also seeing and generating the tables allowed to me to take those results and transform them into graphs by going into to python. Its beyond amazing what you can do.
-
-# Conclusion
-
-### Main Insights:
-Certainly! Here are the condensed answers to your questions:
-
-1. **What are the top-paying data analyst jobs?**
-   - The highest-paying data analyst jobs are **Director** and **Principal Data Analyst** roles, such as those at **AT&T** and **Meta**, with salaries above $180,000. An outlier position offers **$650,000** at Mantys. Senior roles tend to command the highest compensation.
-
-2. **What skills are required for these top-paying jobs?**
-   - Top-paying jobs require expertise in **SQL**, **Python**, and advanced tools like **AWS**, **Snowflake**, and **Tableau**. Senior roles also demand proficiency in **big data** technologies and **machine learning** tools like **TensorFlow** and **PyTorch**.
-
-3. **What skills are most in demand for data analysts?**
-   - The most in-demand skills are **SQL**, **Excel**, and **Python**, with **Tableau** and **Power BI** also frequently requested. **Snowflake** is highly demanded, with **Power BI** still growing in demand.
-
-4. **Which skills are associated with higher salaries?**
-   - **SVN** ($400,000), **Solidity** ($179,000), and **Couchbase** ($160,515) are the highest-paying skills. **Kafka**, **PyTorch**, and **Keras** also command high salaries in data science and DevOps roles.
-
-5. **What are the most optimal skills to learn?**
-   - **SQL** and **Python** are essential for most data roles. Learning **Tableau**, **Pandas**, and **Snowflake** provides a solid balance of demand and salary. For high-paying opportunities, focus on **TensorFlow**, **PyTorch**, and **Kafka**.
-
-### Closing Thoughts
-
-This project has enhances my SQL skills and provided valuable information into the data analyst job market. The results definitely stunned me it seems like the more specialized skills paid way more then the most demanded skills, although now that I type it seems obvious. Aspiring data analyst can better position themsleves in a competitive market by learning the most in demand skills and maybe a skill or two of the specialized ones.
